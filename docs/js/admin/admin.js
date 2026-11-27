@@ -1761,8 +1761,8 @@ function attachAdminSignatureLogic() {
         opt.value = y;
         opt.textContent = y;
         // idx 0 = 'from', idx 1 = 'to'
-        if (idx === 0 && y === currentYear) opt.selected = true;
-        if (idx === 1 && y === currentYear + 1) opt.selected = true;
+        if (idx === 0 && y === currentYear - 1) opt.selected = true;
+        if (idx === 1 && y === currentYear) opt.selected = true;
         select.appendChild(opt);
       }
     });
