@@ -521,7 +521,7 @@ export const loginUser = async (req, res) => {
         if (failedAttempts >= 5) {
           return res.status(429).json({ message: "Too many failed attempts. Try again in 15 minutes." });
         }
-        return res.status(400).json({ message: "Invalid username or password" });
+        return res.status(400).json({ message: "Incorrect password" });
       }
 
       // Existing learners use their admission number as the initial password.
@@ -569,7 +569,7 @@ export const loginUser = async (req, res) => {
 
       if (!isMatch) {
         await LoginAttempt.create({ userId: user._id, identifier: normalizedEmail, roleAttempted: normalizedRole, schoolId: user.schoolId, success: false, ip: req.ip, userAgent: req.headers['user-agent'] });
-        return res.status(400).json({ message: "Invalid credentials" });
+        return res.status(400).json({ message: "Incorrect password" });
       }
     }
 
@@ -689,7 +689,17 @@ export const loginUser = async (req, res) => {
 
   } catch (err) {
     console.error("Login Error:", err);
-    return res.status(500).json({ message: "Server error" });
+    const isDatabaseUnavailable =
+      ["MongooseServerSelectionError", "MongoNetworkError"].includes(err?.name) ||
+      ["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET"].includes(err?.code);
+
+    if (isDatabaseUnavailable) {
+      return res.status(503).json({
+        message: "Authentication service is temporarily unavailable. Please try again shortly."
+      });
+    }
+
+    return res.status(500).json({ message: "Unable to complete sign-in. Please try again." });
   }
 };
 

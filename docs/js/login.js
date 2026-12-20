@@ -533,13 +533,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (selectedRole === "student" || selectedRole === "learner") {
       const username = firstnameField.value.trim();
-      const password = admissionField.value.trim();
+      const password = admissionField.value;
       if (!username || !password) return showLoginError("Enter your username and password.");
       payload.username = username;
       payload.password = password;
     } else {
       const email = emailField.value.trim().toLowerCase();
-      const password = passwordField.value.trim();
+      const password = passwordField.value;
       if (!email || !password) return showLoginError("Enter your email and password.");
       payload.email = email;
       payload.password = password;
